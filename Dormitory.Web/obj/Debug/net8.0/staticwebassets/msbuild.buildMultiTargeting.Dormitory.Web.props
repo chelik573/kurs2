@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\Dormitory.Web.props" />
+</Project>

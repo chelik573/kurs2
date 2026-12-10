@@ -1,0 +1,77 @@
+{
+  "Version": 1,
+  "Hash": "SXAQIrIWPy3fsXLJaOWLyyCPeVGfxwTYbuljm4Pt+KU=",
+  "Source": "Dormitory.Web",
+  "BasePath": "_content/Dormitory.Web",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "Dormitory.Web\\wwwroot",
+      "Source": "Dormitory.Web",
+      "ContentRoot": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\",
+      "BasePath": "_content/Dormitory.Web",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\css\\app.css",
+      "SourceId": "Dormitory.Web",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\",
+      "BasePath": "_content/Dormitory.Web",
+      "RelativePath": "css/app.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\app.css"
+    },
+    {
+      "Identity": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\index.html",
+      "SourceId": "Dormitory.Web",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\",
+      "BasePath": "_content/Dormitory.Web",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\index.html"
+    },
+    {
+      "Identity": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\js\\app.js",
+      "SourceId": "Dormitory.Web",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\oleg_\\.gemini\\antigravity\\scratch\\DormitorySystem\\Dormitory.Web\\wwwroot\\",
+      "BasePath": "_content/Dormitory.Web",
+      "RelativePath": "js/app.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\app.js"
+    }
+  ]
+}

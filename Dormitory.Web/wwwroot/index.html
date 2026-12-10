@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Общежитие — Распределение мест (Вариант 2)</title>
+    <link rel="stylesheet" href="/css/app.css?v=20261201" />
+</head>
+<body>
+    <!-- Уведомления -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Экран авторизации -->
+    <section id="loginSection" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-badge">БрГТУ · Вариант 2</div>
+                <h1>Распределение мест в общежитии</h1>
+                <p>Авторизуйтесь для работы с базой данных</p>
+            </div>
+
+            <form id="loginForm" class="form-stack">
+                <label class="field">
+                    <span>Логин</span>
+                    <input type="text" id="loginInput" placeholder="Введите логин" required autocomplete="username" />
+                </label>
+
+                <label class="field">
+                    <span>Пароль</span>
+                    <input type="password" id="passwordInput" placeholder="Введите пароль" required autocomplete="current-password" />
+                </label>
+
+                <div id="loginError" class="alert alert-error hidden"></div>
+
+                <button type="submit" class="btn btn-primary btn-full">Войти в систему</button>
+            </form>
+
+            <div class="demo-credentials">
+                <div class="demo-title">Тестовые учетные записи:</div>
+                <div><strong>Администратор (1):</strong> <code>admin</code> / <code>admin</code></div>
+                <div><strong>Пользователь (0):</strong> <code>user</code> / <code>user</code></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Основное приложение -->
+    <section id="appSection" class="app-shell hidden">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-title">Распределение мест в общежитии</div>
+                <div id="activeDbBadge" class="db-pill">БД: —</div>
+            </div>
+            <div class="topbar-right">
+                <div id="userBadge" class="user-pill">Пользователь</div>
+                <button id="logoutBtn" class="btn btn-ghost">Выйти</button>
+            </div>
+        </header>
+
+        <nav class="tabs-bar">
+            <button class="tab-btn active" data-tab="studentsTab">Список студентов</button>
+            <button class="tab-btn" data-tab="queueTab">Очередь в общежитие</button>
+            <button class="tab-btn admin-only hidden" data-tab="databasesTab">Базы данных</button>
+            <button class="tab-btn admin-only hidden" data-tab="usersTab">Учетные записи</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Вкладка 1: Студенты -->
+            <section id="studentsTab" class="tab-panel active">
+                <div class="panel-card toolbar-card">
+                    <div class="toolbar-row">
+                        <div class="toolbar-group">
+                            <input type="text" id="searchInput" placeholder="Поиск студента..." />
+                            <select id="searchFieldSelect">
+                                <option value="all">По всем полям</option>
+                                <option value="fullName">По Ф.И.О.</option>
+                                <option value="group">По группе</option>
+                                <option value="social">По обществ. деят.</option>
+                            </select>
+                            <button id="searchBtn" class="btn btn-primary">Найти</button>
+                            <button id="resetSearchBtn" class="btn btn-secondary">Сброс</button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <select id="sortFieldSelect">
+                                <option value="id">Сортировка: по №</option>
+                                <option value="fullName">По Ф.И.О.</option>
+                                <option value="group">По группе</option>
+                                <option value="score">По среднему баллу</option>
+                                <option value="social">По обществ. деят.</option>
+                                <option value="income">По доходу семьи</option>
+                            </select>
+                            <select id="sortDirSelect">
+                                <option value="true">По возрастанию</option>
+                                <option value="false">По убыванию</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-actions admin-only hidden">
+                        <button id="addStudentBtn" class="btn btn-primary">+ Добавить студента</button>
+                    </div>
+                </div>
+
+                <div class="panel-card table-card">
+                    <div id="studentsAlert" class="alert alert-warning hidden"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Ф.И.О. студента</th>
+                                    <th>Группа</th>
+                                    <th>Средний балл</th>
+                                    <th>Обществ. деят.</th>
+                                    <th>Доход на члена семьи</th>
+                                    <th class="admin-only hidden">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Вкладка 2: Индивидуальное задание (Очередь) -->
+            <section id="queueTab" class="tab-panel">
+                <div class="panel-card toolbar-card">
+                    <form id="queueForm" class="toolbar-row">
+                        <div class="toolbar-group">
+                            <label for="minWageInput" class="inline-label">Минимальная зарплата (BYN):</label>
+                            <input type="number" id="minWageInput" step="0.01" min="1" value="726" required />
+                            <button type="submit" class="btn btn-primary">Рассчитать очередность</button>
+                        </div>
+                        <div class="toolbar-group">
+                            <button type="button" id="exportCsvBtn" class="btn btn-secondary">Скачать CSV</button>
+                        </div>
+                    </form>
+                    <p class="rule-hint">
+                        Правило (Вариант 2): в первую очередь — студенты с доходом на одного члена семьи меньше <strong>2 × МЗП</strong>,
+                        затем остальные в порядке уменьшения среднего балла (при равенстве баллов приоритет у участников общественной деятельности).
+                    </p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Порог льготы (2 × МЗП)</div>
+                        <div id="statThreshold" class="stat-value">1452.00 BYN</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Всего студентов</div>
+                        <div id="statTotal" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card stat-card-green">
+                        <div class="stat-label">Первоочередники (&lt; 2 МЗП)</div>
+                        <div id="statPriority" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Общая очередь</div>
+                        <div id="statRegular" class="stat-value">0</div>
+                    </div>
+                </div>
+
+                <div class="panel-card table-card">
+                    <div id="queueAlert" class="alert alert-warning hidden"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Место</th>
+                                    <th>Категория очереди</th>
+                                    <th>Ф.И.О. студента</th>
+                                    <th>Группа</th>
+                                    <th>Средний балл</th>
+                                    <th>Обществ. деят.</th>
+                                    <th>Доход (BYN)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Вкладка 3: Файлы баз данных (Администратор) -->
+            <section id="databasesTab" class="tab-panel">
+                <div class="panel-card toolbar-card">
+                    <div class="toolbar-row">
+                        <div>
+                            <h2 class="section-title">Управление файлами базы данных (SQLite)</h2>
+                            <p class="section-subtitle">Создание, открытие и удаление файлов данных студентов</p>
+                        </div>
+                        <button id="createDbBtn" class="btn btn-primary">+ Создать новую БД</button>
+                    </div>
+                </div>
+
+                <div class="panel-card table-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Файл БД</th>
+                                    <th>Статус</th>
+                                    <th>Размер</th>
+                                    <th>Изменен</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="databasesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Вкладка 4: Учетные записи (Администратор) -->
+            <section id="usersTab" class="tab-panel">
+                <div class="panel-card toolbar-card">
+                    <div class="toolbar-row">
+                        <div>
+                            <h2 class="section-title">Учетные записи пользователей</h2>
+                            <p class="section-subtitle">Пароли хранятся в БД в виде хеша SHA-256</p>
+                        </div>
+                        <button id="addUserBtn" class="btn btn-primary">+ Добавить пользователя</button>
+                    </div>
+                </div>
+
+                <div class="panel-card table-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Логин</th>
+                                    <th>Роль</th>
+                                    <th>Хеш пароля (SHA-256)</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </section>
+
+    <!-- Модальное окно: Студент -->
+    <div id="studentModal" class="modal hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">Добавить студента</h3>
+                <button type="button" class="modal-close" data-close="studentModal">&times;</button>
+            </div>
+            <form id="studentForm" class="form-stack">
+                <input type="hidden" id="studentIdInput" />
+                <label class="field">
+                    <span>Ф.И.О. студента</span>
+                    <input type="text" id="studentFullNameInput" required />
+                </label>
+                <label class="field">
+                    <span>Номер группы</span>
+                    <input type="text" id="studentGroupInput" placeholder="Например, ПО-17" required />
+                </label>
+                <div class="form-two-cols">
+                    <label class="field">
+                        <span>Средний балл (0–10)</span>
+                        <input type="number" id="studentScoreInput" step="0.01" min="0" max="10" required />
+                    </label>
+                    <label class="field">
+                        <span>Доход на члена семьи (BYN)</span>
+                        <input type="number" id="studentIncomeInput" step="0.01" min="0" required />
+                    </label>
+                </div>
+                <label class="checkbox-field">
+                    <input type="checkbox" id="studentSocialInput" />
+                    <span>Участвует в общественной деятельности</span>
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="studentModal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Пользователь -->
+    <div id="userModal" class="modal hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Добавить учетную запись</h3>
+                <button type="button" class="modal-close" data-close="userModal">&times;</button>
+            </div>
+            <form id="userForm" class="form-stack">
+                <input type="hidden" id="userIdInput" />
+                <label class="field">
+                    <span>Логин</span>
+                    <input type="text" id="userLoginInput" required />
+                </label>
+                <label class="field">
+                    <span id="userPasswordLabel">Пароль</span>
+                    <input type="password" id="userPasswordInput" />
+                </label>
+                <label class="field">
+                    <span>Роль</span>
+                    <select id="userRoleSelect">
+                        <option value="0">Пользователь (0)</option>
+                        <option value="1">Администратор (1)</option>
+                    </select>
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="userModal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Создать БД -->
+    <div id="createDbModal" class="modal hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>Создать новую базу данных</h3>
+                <button type="button" class="modal-close" data-close="createDbModal">&times;</button>
+            </div>
+            <form id="createDbForm" class="form-stack">
+                <label class="field">
+                    <span>Имя файла (например, dormitory_2026)</span>
+                    <input type="text" id="newDbNameInput" placeholder="dormitory_2026" required />
+                </label>
+                <label class="checkbox-field">
+                    <input type="checkbox" id="seedDbCheckbox" checked />
+                    <span>Заполнить тестовыми записями студентов</span>
+                </label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="createDbModal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Подтверждение удаления -->
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-dialog modal-small">
+            <div class="modal-header">
+                <h3>Подтверждение удаления</h3>
+                <button type="button" class="modal-close" data-close="confirmModal">&times;</button>
+            </div>
+            <p id="confirmMessage" class="confirm-text"></p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="confirmModal">Отмена</button>
+                <button type="button" id="confirmOkBtn" class="btn btn-danger">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js?v=20261201"></script>
+</body>
+</html>
